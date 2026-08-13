@@ -348,7 +348,11 @@ def send_emails_stream():
 
         yield f"data: {json.dumps({'type': 'complete', 'successCount': success_count, 'failureCount': failure_count, 'invalidCount': invalid_count, 'results': results})}\n\n"
 
-    return Response(stream_with_context(generate()), mimetype="text/event-stream")
+    resp = Response(stream_with_context(generate()), mimetype="text/event-stream")
+    resp.headers["Cache-Control"] = "no-cache"
+    resp.headers["X-Accel-Buffering"] = "no"
+    resp.headers["Connection"] = "keep-alive"
+    return resp
 
 
 @app.route("/send-emails", methods=["POST"])
